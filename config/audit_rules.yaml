@@ -23,6 +23,12 @@
     - ”报价有效期“
     - ”法定代表人授权有效期“有明确时效要求
     - 且销售同事提交的标书中填写的相应有效期与招标文件要求完全一致的
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 核对招标与标书有效期字段是否一致
+    script_ref: null
+    script: 与招标文件要求保持一致，无需审批。
 - id: validity_over_90_days
   category: 一、程序与时效类风险
   risk_point: 有效期超过90天
@@ -47,6 +53,12 @@
     - 但招标文件要求是小于90天
   thresholds:
     max_days: 90
+  remediation:
+    responsible: 销售同事
+    escalate_to: VP
+    action: 退回销售同事修改有效期，或提供 VP 邮件审批截图
+    script_ref: null
+    script: 投标有效期”、“响应有效期””报价有效期“”法人代表授权有效期“超过90天。请退回销售同事修改或要求其提供VP审批截图。
 - id: validity_missing
   category: 一、程序与时效类风险
   risk_point: 有效期缺失
@@ -75,6 +87,12 @@
     - 但招标文件采用固定格式
     - 无法修改的
     - 且标书中未明确整个投标文件有效期
+  remediation:
+    responsible: 销售同事
+    escalate_to: VP
+    action: 退回销售同事补充有效期，或提供 VP 审批截图
+    script_ref: null
+    script: 报价表、法人授权书未见有效期，且标书未见整个投标文件有效期，请退回销售同事修改或其提供VP审批截图。
 - id: bid_deposit_commitment
   category: 一、程序与时效类风险
   risk_point: 投标保证金承诺
@@ -91,6 +109,12 @@
     - 招标文件要求缴纳投标保证金
     bid_keywords:
     - 招标文件要求缴纳投标保证金
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 在流程中提示销售补充履约话术
+    script_ref: bid_deposit
+    script: 请销售同事注意履约，并在流程中回复：“销售本人在合作中将严格遵守磋商（投标）要求，销售本人知悉若违反磋商（投标）要求可能造成保证金扣除或其他损失。”
 - id: agency_fee_commitment
   category: 一、程序与时效类风险
   risk_point: 招标代理服务费承诺
@@ -107,6 +131,12 @@
     - 招标文件要求“中标后支付招标代理服务费”或类似表述
     bid_keywords:
     - 招标文件要求“中标后支付招标代理服务费”或类似表述
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 提示销售注意招标代理服务费按公司政策执行
+    script_ref: null
+    script: 请销售同事注意招标代理服务费中标后缴纳按照公司政策执行。
 - id: entity_qualification_mismatch
   category: 二、主体与资格类风险
   risk_point: 应标主体资格不符合
@@ -132,6 +162,12 @@
     - 但是标书落款
     - 盖章为“分公司”字样
     - 且未见总分授权书或者关联公司关系证明
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 请销售与招标单位确认应标主体，必要时改用总公司或补授权书
+    script_ref: entity_branch
+    script: 分公司不具备独立承担民事责任的能力，请销售同事与招标单位确认是否可以使用分公司进行竞标，如不可以请使用总公司进行竞标。
 - id: entity_name_inconsistent
   category: 二、主体与资格类风险
   risk_point: 标书主体名称不一致
@@ -157,6 +193,12 @@
     - 投标函
     - 授权书
     - 报价单中出现不同公司名称
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 退回销售全文检查客户抬头与落款主体一致性
+    script_ref: format_detail_reminder
+    script: 请自行全文检查所有客户抬头是否保持一致，营业执照、证书须上传最新版，并确保上述文件及品牌授权在有效期内，打印前请自行全文检查格式、页码、错别字，不得有空白页，目录请与页码保持完全一致。
 - id: business_license_outdated
   category: 二、主体与资格类风险
   risk_point: 营业执照非最新版
@@ -177,6 +219,12 @@
     - 标书内营业执照并非最新版本
     bid_keywords:
     - 标书内营业执照并非最新版本
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 至钉盘下载最新营业执照替换标书中的旧版
+    script_ref: null
+    script: 请确认营业执照并非最新版本，请至钉盘下载最新的营业执照使用
 - id: legal_id_address_not_masked
   category: 二、主体与资格类风险
   risk_point: 法人身份证地址未打码
@@ -196,6 +244,12 @@
     bid_keywords:
     - 标书内授权书中法人身份证复印件地址完整可见
     - 招标文件未对法人身份有完整核验要求
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 建议打码；客户硬性要求不打码时流程备注说明
+    script_ref: null
+    script: 法人身份证地址需打码。如未进行打码的，建议补充打码；如招标单位硬性要求不打码，需提示销售流程做好备注说明。
 - id: qualification_expired
   category: 二、主体与资格类风险
   risk_point: 资质文件过期
@@ -212,6 +266,12 @@
     - 标书内资质证书上显示的有效期早于开标日
     bid_keywords:
     - 标书内资质证书上显示的有效期早于开标日
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 删除过期资质或至钉盘下载最新版本
+    script_ref: null
+    script: 请确认证书已过期，请删除或者至钉盘下载最新版本使用
 - id: brand_authorization_expired
   category: 二、主体与资格类风险
   risk_point: 品牌授权书过期
@@ -228,6 +288,12 @@
     - 标书内品牌授权书上的有效期截止日早于开标日
     bid_keywords:
     - 标书内品牌授权书上的有效期截止日早于开标日
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 更新过期品牌授权书
+    script_ref: null
+    script: 请检查品牌授权书有效期，过期授权书请更新。
 - id: case_contract_invoice_not_masked
   category: 二、主体与资格类风险
   risk_point: 案例合同/发票未脱敏
@@ -271,6 +337,12 @@
     - 发票需不打码完整提供
     - 如招标文件中明确要求提供合同案例以及发票
     - 需标识
+  remediation:
+    responsible: 销售同事
+    escalate_to: 赵光霞
+    action: 案例/发票数量单价打码；客户要求不打码时提供证据截图征询确认
+    script_ref: case_contract_invoice
+    script: 案例、发票（如有）中数量单价请打码，请全文检查修改。如客户要求不打码的，可以提供相关证据截图，法务会征询赵光霞确认。
 - id: channel_list_no_disclaimer
   category: 三、技术与服务承诺类风险
   risk_point: 频道/产品/门店/品牌列举无兜底
@@ -299,6 +371,12 @@
     - 门店或品牌名称
     - 末尾没有兜底表述
     - 表述可能随运营调整存在变动
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 补充产品/门店/品牌调整兜底备注
+    script_ref: channel_list_disclaimer
+    script: 请补充备注：以上产品、门店、品牌可能会伴随公司运营而发生调整，敬请谅解。
 - id: absolute_price_comparison
   category: 三、技术与服务承诺类风险
   risk_point: 价格比价承诺绝对化
@@ -328,6 +406,16 @@
     - “全网最低价”
     - “最低价保证”等
     - 且无限定条件
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 按识别类型补充限定条件话术或删除绝对化表述
+    script_ref: null
+    script: '根据识别到的类型输出对应话术：
+
+      1.如有其他平台价格比较则输出— “其他平台价格仅供参考，具体以官网为准。”
+
+      2.如要求价格不高于其他平台需输出— “价格不高于其他平台仅限平台官方旗舰店或自营店正价，活动、促销、优惠价除外。'
 - id: absolute_value_added_service
   category: 三、技术与服务承诺类风险
   risk_point: 增值服务承诺绝对化
@@ -347,6 +435,12 @@
     bid_keywords:
     - 标书内例举了多项增值服务
     - 且末尾没有添加兜底标书
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 确认增值服务符合公司政策并增加兜底条款
+    script_ref: null
+    script: 请销售同事确认增值服务的费用以及执行是符合公司政策的”并请增加兜底条款“增值服务仅供参考，具体以实际运营情况为准。
 - id: insurance_product_redemption
   category: 三、技术与服务承诺类风险
   risk_point: 保险产品兑换承诺
@@ -366,6 +460,12 @@
     bid_keywords:
     - 标书中出现“可兑换保险产品”
     - “赠送保险”等
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 删除保险产品兑换承诺，仅可列举保险频道
+    script_ref: null
+    script: 标书中仅可列举保险频道，不可承诺保险产品兑换，请修改。
 - id: starbucks_online_ordering
   category: 三、技术与服务承诺类风险
   risk_point: 星巴克在线点餐服务
@@ -385,6 +485,12 @@
     bid_keywords:
     - 标书中出现“星巴克在线点餐”
     - “星巴克兑换”等
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 删除星巴克在线点餐表述，建议增加品牌下架替换方案
+    script_ref: null
+    script: 【星巴克在线点餐】服务已下架，请立即删除相关表述。建议增加—如遇特殊品牌下架/缺货/停止合作等特殊情形，可提供等值替换方案。
 - id: coupon_validity_over_36_months
   category: 三、技术与服务承诺类风险
   risk_point: 卡券产品有效期超过36个月
@@ -406,6 +512,12 @@
     - 或者产品有效期+延期超过36个月
   thresholds:
     max_months: 36
+  remediation:
+    responsible: 销售同事
+    escalate_to: 皮轩铭团队
+    action: 修改卡券有效期至36个月内，或提交 Andy 审批截图
+    script_ref: null
+    script: 卡券类产品有效期上限36个月，请修改或提交Andy审批截图
 - id: supplement_payment_path_invalid
   category: 三、技术与服务承诺类风险
   risk_point: 补差路径非微信/支付宝
@@ -429,6 +541,12 @@
     allowed:
     - 微信
     - 支付宝
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 修改补差路径为微信或支付宝
+    script_ref: null
+    script: 补差路径仅支持微信、支付宝，请勿承诺其他方式。
 - id: customer_service_over_policy
   category: 三、技术与服务承诺类风险
   risk_point: 客服承诺超出公司政策
@@ -458,6 +576,12 @@
     normal_hours: 12
     vip_hours: 24
     service_hours: 09:00-21:00
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 征询业务部门确认客服承诺是否可实现
+    script_ref: null
+    script: 客服承诺请超出公司标准：普通客户12小时，大客户24小时，需业务部门确认可实现。
 - id: after_sales_over_policy
   category: 三、技术与服务承诺类风险
   risk_point: 售后政策不符合公司政策
@@ -480,6 +604,12 @@
     - 招标文件要求的售后标准超出公司政策
     - 或者标书中明确具体的售后政策
     - 超出公司售后政策
+  remediation:
+    responsible: 销售同事
+    escalate_to: 刘洋
+    action: 征询业务部门确认售后承诺是否可实现
+    script_ref: null
+    script: 售后承诺超出公司标准，需业务部门确认可实现。
 - id: remaining_shelf_life_over_policy
   category: 三、技术与服务承诺类风险
   risk_point: 剩余保质期要求过高
@@ -505,6 +635,12 @@
   thresholds:
     domestic: 2/3
     imported: 1/2
+  remediation:
+    responsible: 销售同事
+    escalate_to: 茅倍榕
+    action: 征询业务部门确认剩余保质期承诺是否可实现
+    script_ref: null
+    script: 剩余保质期承诺超出公司标准，需征询业务部门确认可实现。
 - id: logistics_non_standard
   category: 三、技术与服务承诺类风险
   risk_point: 物流要求非常规
@@ -536,6 +672,12 @@
     - 指定快递发货
     - 升级物流
     - 承诺无包邮门槛等
+  remediation:
+    responsible: 销售同事
+    escalate_to: 徐帅团队
+    action: 征询业务部门确认非常规物流要求是否可实现
+    script_ref: null
+    script: 非常规的物流要求，需征询业务部门确认可实现
 - id: blank_quotation
   category: 四、财务类风险
   risk_point: 空白报价单
@@ -555,6 +697,12 @@
     bid_keywords:
     - 标书中包含未填写价格的空白报价单
     - 或注明“价格现场磋商”
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 补充或删除空白报价单；无法处理时提供邮件审批并承诺不突破底价
+    script_ref: null
+    script: 存在空白报价单，请补充或删除。如无法补充或删除，需提供邮件审批截图，并承诺不得突破底价。
 - id: 账期超常规_履约保证金_银行保函
   category: 四、财务类风险
   risk_point: '账期超常规
@@ -579,6 +727,12 @@
     - 标书中承诺接受长账期
     - '>30天'
     - 高额履约保证金或见索即付保函
+  remediation:
+    responsible: 销售同事
+    escalate_to: 韩之笑
+    action: 征询财务同事确认账期/履约保证金/保函是否符合公司政策
+    script_ref: null
+    script: 账期超30日、履约保证金、银行保函等条款，请征询财务同事确认是否符合公司政策。
 - id: tax_clauses
   category: 四、财务类风险
   risk_point: 税务条款
@@ -598,6 +752,12 @@
     bid_keywords:
     - 招标文件或者标书中出现具体的税率
     - 开票类目等税相关
+  remediation:
+    responsible: 销售同事
+    escalate_to: 汪中漪
+    action: 征询财务同事确认税务/开票条款
+    script_ref: null
+    script: 开票问题需征询财务同事确认
 - id: contract_template_in_tender
   category: 五、合同风险
   risk_point: 招标文件中有合同模板
@@ -617,6 +777,12 @@
     bid_keywords:
     - 标书附件或招标文件中存在“合同模板”
     - “合同条款”章节
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 与客户确认合同是否可中标后协商修改；需逐条响应时发起合同预审
+    script_ref: contract_template_negotiable
+    script: 请销售同事与客户确认：合同是否可中标后双方协商修改？如可协商修改，中标后正常提交合同审核流程，届时按照需依照法务审核意见修改或审批；如需逐条响应，现在请发起合同预审，有意见需在标书中偏离。
 - id: format_errors
   category: 六、文件格式风险
   risk_point: 格式/空白页/错别字/页码错误
@@ -639,6 +805,12 @@
     - 标书内存在空白页
     - 错别字
     - 目录与页码不一致
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 销售自行全文检查格式、页码、错别字与空白页
+    script_ref: format_detail_reminder
+    script: 请自行全文检查所有客户抬头是否保持一致，营业执照、证书须上传最新版，并确保上述文件及品牌授权在有效期内，打印前请自行全文检查格式、页码、错别字，不得有空白页，目录请与页码保持完全一致。
 - id: material_authenticity_commitment
   category: 七、销售个人承诺类风险
   risk_point: 材料真实性承诺
@@ -664,6 +836,12 @@
     - 证书
     - 方案
     - 售后等材料
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 请销售在流程中确认材料真实性承诺
+    script_ref: material_authenticity
+    script: 请销售同事确认并在流程回复“销售本人确认标书内提供的相关公司介绍、证书、材料、方案、售后及其他承诺符合公司要求、政策。”
 - id: integrity_commitment
   category: 七、销售个人承诺类风险
   risk_point: 廉洁承诺
@@ -695,6 +873,12 @@
     - 条款关联到违约金
     - 废标
     - 处罚等
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 请销售在流程中回复廉洁履约承诺
+    script_ref: integrity_commitment
+    script: 请销售同事注意履约，并在流程中回复：“销售本人在合作中注意廉洁合作、遵守廉洁协议，若因违反廉洁协议造成损失，由本人自行承担。”
 - id: confidentiality_commitment
   category: 七、销售个人承诺类风险
   risk_point: 保密承诺
@@ -726,3 +910,9 @@
     - 条款关联到违约金
     - 废标
     - 处罚等
+  remediation:
+    responsible: 销售同事
+    escalate_to: null
+    action: 请销售在流程中回复保密履约承诺
+    script_ref: confidentiality_commitment
+    script: 请销售同事注意履约，并在流程中回复：“销售本人在合作中注意保密合作、遵守保密承诺，若因违反保密承诺造成损失，由本人自行承担。”

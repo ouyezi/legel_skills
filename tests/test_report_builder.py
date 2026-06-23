@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from scripts.checkpoint import is_category_done, load_checkpoint, save_checkpoint
-from scripts.report_builder import build_report, verdict_label
+from scripts.report_builder import build_report, load_checkpoints_from_dirs, verdict_label
 
 
 def test_checkpoint_roundtrip(tmp_path):
@@ -35,3 +35,35 @@ def test_build_report_markdown_table():
     assert "| 风险点 |" in md
     assert "有效期一致性" in md
     assert "❌" in md
+
+
+def test_build_report_extended_columns():
+    results = [{
+        "risk_point": "有效期超过90天",
+        "identification": "标书120天",
+        "verdict": "fail",
+        "suggestion": "请退回修改",
+        "responsible": "销售同事 → VP",
+        "action": "退回修改或提供VP审批",
+        "script": "投标有效期超过90天",
+        "pages": "标书p.12",
+        "basis": "法务审核规则",
+        "audit_mode": "对照",
+    }]
+    md = build_report(results, title="标书审核报告", extended=True)
+    assert "责任方" in md
+    assert "应对措施" in md
+    assert "参考话术" in md
+    assert "审核模式" in md
+    assert "销售同事 → VP" in md
+
+
+def test_load_checkpoints_from_dirs(tmp_path):
+    cp1 = tmp_path / "standalone"
+    cp2 = tmp_path / "cross"
+    cp1.mkdir()
+    cp2.mkdir()
+    (cp1 / "一.json").write_text('[{"rule_id":"a","risk_point":"A"}]', encoding="utf-8")
+    (cp2 / "二.json").write_text('[{"rule_id":"b","risk_point":"B"}]', encoding="utf-8")
+    rows = load_checkpoints_from_dirs([cp1, cp2])
+    assert len(rows) == 2

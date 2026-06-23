@@ -3,6 +3,7 @@ __pycache__/
 *.pyc
 .pytest_cache/
 checkpoint/
+workspaces/
 *.index.json
 /tmp/
 *.egg-info/

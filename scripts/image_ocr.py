@@ -13,6 +13,7 @@ FALLBACK_LANG = "chi_sim+eng"
 DEFAULT_MAX_DIMENSION = 2000
 DEFAULT_MIN_SIZE = 80
 DEFAULT_WORKERS = 4
+OCR_SUPPORTED_SUFFIXES = {".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff", ".webp"}
 
 
 def tesseract_cmd() -> str | None:
@@ -127,12 +128,32 @@ def ocr_image(
 
 
 def _ocr_worker(payload: dict) -> dict:
-    text = ocr_image(
-        Path(payload["path"]),
-        lang=payload.get("lang", FALLBACK_LANG),
-        max_dimension=payload.get("max_dimension", DEFAULT_MAX_DIMENSION),
-        min_size=payload.get("min_size", DEFAULT_MIN_SIZE),
-    )
+    path = Path(payload["path"])
+    if path.suffix.lower() not in OCR_SUPPORTED_SUFFIXES:
+        return {
+            "image_id": payload["image_id"],
+            "index": payload["index"],
+            "page": payload.get("page", 1),
+            "text": "",
+            "skipped": True,
+            "skip_reason": f"unsupported format: {path.suffix}",
+        }
+    try:
+        text = ocr_image(
+            path,
+            lang=payload.get("lang", FALLBACK_LANG),
+            max_dimension=payload.get("max_dimension", DEFAULT_MAX_DIMENSION),
+            min_size=payload.get("min_size", DEFAULT_MIN_SIZE),
+        )
+    except Exception as exc:
+        return {
+            "image_id": payload["image_id"],
+            "index": payload["index"],
+            "page": payload.get("page", 1),
+            "text": "",
+            "skipped": True,
+            "skip_reason": str(exc),
+        }
     return {
         "image_id": payload["image_id"],
         "index": payload["index"],

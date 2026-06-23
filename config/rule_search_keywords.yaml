@@ -1,0 +1,131 @@
+# Practical search keywords for chunk_indexer (not rule identification text).
+# Used when retrieval.tender_keywords / bid_keywords are empty or yield no hits.
+
+validity_consistency:
+  - 投标有效期
+  - 报价有效期
+  - 法定代表人授权有效期
+  - 响应有效期
+validity_over_90_days:
+  - 投标有效期
+  - 响应有效期
+  - 报价有效期
+  - 90天
+validity_missing:
+  - 投标有效期
+  - 报价有效期
+  - 法人授权
+  - 授权书
+bid_deposit_commitment:
+  - 投标保证金
+  - 保证金
+agency_fee_commitment:
+  - 招标代理服务费
+  - 代理服务费
+entity_qualification_mismatch:
+  - 独立法人
+  - 分公司
+  - 供应商资格
+  - 资格要求
+entity_name_inconsistent:
+  - 供应商
+  - 投标单位
+  - 盖章
+  - 公司名称
+business_license_outdated:
+  - 营业执照
+legal_id_address_not_masked:
+  - 法人身份证
+  - 身份证复印件
+  - 授权代表身份证
+qualification_expired:
+  - 资质证书
+  - 食品经营许可证
+  - 体系认证
+  - 认证证书
+brand_authorization_expired:
+  - 品牌授权
+  - 授权书
+case_contract_invoice_not_masked:
+  - 合同复印件
+  - 发票
+  - 业绩
+channel_list_no_disclaimer:
+  - 频道
+  - 门店
+  - 品牌
+  - 以线上为准
+absolute_price_comparison:
+  - 买贵必赔
+  - 最低价
+  - 全网最低
+  - 不高于
+absolute_value_added_service:
+  - 增值服务
+  - 超值馈
+  - 优惠活动
+insurance_product_redemption:
+  - 保险产品
+  - 赠送保险
+  - 可兑换保险
+starbucks_online_ordering:
+  - 星巴克
+coupon_validity_over_36_months:
+  - 提货券有效期
+  - 有效期为
+  - 延期
+supplement_payment_path_invalid:
+  - 银行转账
+  - 现金补差
+  - 补差
+customer_service_over_policy:
+  - 7*24
+  - 24小时
+  - 客服
+  - 服务热线
+after_sales_over_policy:
+  - 售后
+  - 退换货
+  - 无条件
+  - 质保
+remaining_shelf_life_over_policy:
+  - 保质期
+  - 质保期
+  - 三分之二
+logistics_non_standard:
+  - 24小时发货
+  - 24h
+  - 送货上门
+  - 指定快递
+blank_quotation:
+  - 报价表
+  - 开标一览表
+  - 价格现场磋商
+账期超常规_履约保证金_银行保函:
+  - 账期
+  - 履约保证金
+  - 银行保函
+  - 见索即付
+tax_clauses:
+  - 增值税
+  - 税率
+  - 开票
+  - 发票
+contract_template_in_tender:
+  - 合同书
+  - 合同模板
+  - 合同条款
+format_errors:
+  - 目录
+  - 页码
+  - 空白页
+material_authenticity_commitment:
+  - 真实
+  - 准确
+  - 弄虚作假
+integrity_commitment:
+  - 廉洁
+  - 廉洁协议
+confidentiality_commitment:
+  - 保密
+  - 保密承诺

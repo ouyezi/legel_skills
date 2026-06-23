@@ -18,7 +18,8 @@ disable-model-invocation: true
 ## 输入
 
 - `{TENDER_DOCX}`：用户提供的招标文件路径
-- `{WORKSPACE_DIR}`：可选；未指定则按招标文件名查找或创建工作区
+- `{PROJECT_DIR}`：可选；与招标/标书同目录时优先，自动发现文档并准备工作区
+- `{WORKSPACE_DIR}`：可选；未指定则按招标文件名或项目目录查找已有工作区
 
 ## 输出
 
@@ -27,17 +28,37 @@ disable-model-invocation: true
 
 ## 工作流
 
-### 0. 定位或创建工作区
+### 0. 准备工作区（三选一，按优先级）
+
+**A. 项目目录（推荐）** — 招标与标书在同一文件夹：
+
+```bash
+RESULT=$(.venv/bin/python scripts/project_pipeline.py prepare --project-dir "{PROJECT_DIR}")
+WS=$(echo "$RESULT" | .venv/bin/python -c "import sys,json; print(json.load(sys.stdin)['workspace'])")
+```
+
+**B. 已有工作区：**
+
+```bash
+WS=$(.venv/bin/python scripts/workspace.py find --workspace "{WORKSPACE_DIR}")
+```
+
+**C. 单文件：**
 
 ```bash
 WS=$(.venv/bin/python scripts/workspace.py find --tender "{TENDER_DOCX}")
 if [ -z "$WS" ]; then
   WS=$(.venv/bin/python scripts/workspace.py init --tender "{TENDER_DOCX}")
 fi
+```
+
+```bash
 PATHS=$(.venv/bin/python scripts/workspace.py resolve --workspace "$WS")
 ```
 
 使用 `resolve` 输出的路径：`tender_parsed`、`tender_ocr`、`tender_index`、`tender_images`、`tender_ocr_checkpoint`、`checkpoint_tender_doc`、`output_tender_report`。
+
+若 `project_pipeline prepare` 已执行且 `tender/index.json` 存在，**跳过第 2 步预处理**。
 
 ### 1. 确认 OCR 就绪
 
@@ -78,7 +99,13 @@ PATHS=$(.venv/bin/python scripts/workspace.py resolve --workspace "$WS")
 .venv/bin/python scripts/chunk_indexer.py search --index "$TENDER_INDEX" --rule {rule_id} --rules config/audit_rules.yaml --doc-type tender
 ```
 
-根据检索片段填写 `identification`、`pages`、`verdict`、`suggestion`，写入 checkpoint。
+根据检索片段填写 checkpoint 条目，**必填字段**：
+
+- `identification`、`verdict`、`suggestion`
+- `location`：chunk 的 `location`（目录位置，禁止写 p.N）
+- `source_excerpt`：命中片段原文 20–40 字（可用 `scripts/audit_helpers.make_excerpt` 逻辑）
+
+勿写 `pages`、`basis`。
 
 ### 6. 生成报告
 

@@ -18,7 +18,8 @@ disable-model-invocation: true
 ## 输入
 
 - `{TENDER_DOCX}`：招标文件路径
-- `{WORKSPACE_DIR}`：可选；未指定则按招标文件名查找已有工作区
+- `{PROJECT_DIR}`：可选；与标书同目录时优先
+- `{WORKSPACE_DIR}`：可选；未指定则按招标文件名或项目目录查找已有工作区
 - `{WORKSPACE}/outputs/tender-audit-report.md`（可选，用于补充遗漏项）
 
 ## 输出
@@ -29,15 +30,13 @@ disable-model-invocation: true
 
 ### 0. 定位工作区
 
+与 `tender-doc-audit` 相同：优先 `project_pipeline prepare --project-dir`，否则 `find` / `init`。
+
 ```bash
-WS=$(.venv/bin/python scripts/workspace.py find --tender "{TENDER_DOCX}")
-if [ -z "$WS" ]; then
-  WS=$(.venv/bin/python scripts/workspace.py init --tender "{TENDER_DOCX}")
-fi
 PATHS=$(.venv/bin/python scripts/workspace.py resolve --workspace "$WS")
 ```
 
-### 1. 确认 OCR 就绪
+若 `tender/index.json` **已存在**（prepare 已完成），跳过预处理。
 
 ```bash
 .venv/bin/python scripts/image_ocr.py --check
@@ -73,6 +72,8 @@ PATHS=$(.venv/bin/python scripts/workspace.py resolve --workspace "$WS")
 ```bash
 .venv/bin/python scripts/chunk_indexer.py search --index "$TENDER_INDEX" --keywords 开标 投标有效期 保证金 售后 合同模板 税率 开票
 ```
+
+摘录写入 `tender/key-info-excerpts.json` 时使用 `location`（目录位置），勿用 `page`。
 
 ### 4. 构建 key-info.md
 

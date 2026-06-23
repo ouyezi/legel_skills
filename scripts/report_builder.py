@@ -6,6 +6,7 @@ import argparse
 import json
 from pathlib import Path
 
+from scripts.audit_helpers import make_excerpt
 from scripts.checkpoint import list_done_categories
 
 VERDICT_MAP = {
@@ -24,15 +25,25 @@ def _esc(text: str) -> str:
     return text.replace("|", "\\|")
 
 
+def _row_excerpt(item: dict) -> str:
+    if item.get("source_excerpt"):
+        return _esc(item["source_excerpt"])
+    return _esc(make_excerpt(item.get("identification", "")))
+
+
+def _row_location(item: dict) -> str:
+    return _esc(item.get("location") or item.get("pages", "—"))
+
+
 def build_report(results: list[dict], title: str, extended: bool = False, note: str | None = None) -> str:
     if extended:
         header = (
-            "| 风险点 | 识别特征 | 审核结论 | 建议输出 | 责任方 | 应对措施 | 参考话术 | 页码 | 依据 | 审核模式 |"
+            "| 风险点 | 识别特征 | 审核结论 | 建议输出 | 责任方 | 应对措施 | 参考话术 | 目录位置 | 原文描述 | 审核模式 |"
         )
-        sep = "|--------|----------|----------|----------|--------|----------|----------|------|------|----------|"
+        sep = "|--------|----------|----------|----------|--------|----------|----------|----------|----------|----------|"
     else:
-        header = "| 风险点 | 识别特征 | 审核结论 | 建议输出 | 页码 | 依据 |"
-        sep = "|--------|----------|----------|----------|------|------|"
+        header = "| 风险点 | 识别特征 | 审核结论 | 建议输出 | 目录位置 | 原文描述 |"
+        sep = "|--------|----------|----------|----------|----------|----------|"
 
     lines = [f"# {title}", ""]
     if note:
@@ -43,7 +54,7 @@ def build_report(results: list[dict], title: str, extended: bool = False, note: 
         if extended:
             lines.append(
                 "| {risk_point} | {identification} | {verdict} | {suggestion} | "
-                "{responsible} | {action} | {script} | {pages} | {basis} | {audit_mode} |".format(
+                "{responsible} | {action} | {script} | {location} | {source_excerpt} | {audit_mode} |".format(
                     risk_point=item.get("risk_point", ""),
                     identification=_esc(item.get("identification", "")),
                     verdict=verdict_label(item.get("verdict", "pending")),
@@ -51,20 +62,20 @@ def build_report(results: list[dict], title: str, extended: bool = False, note: 
                     responsible=_esc(item.get("responsible", "—")),
                     action=_esc(item.get("action", "—")),
                     script=_esc(item.get("script", "—")),
-                    pages=item.get("pages", ""),
-                    basis=item.get("basis", ""),
+                    location=_row_location(item),
+                    source_excerpt=_row_excerpt(item),
                     audit_mode=item.get("audit_mode", ""),
                 )
             )
         else:
             lines.append(
-                "| {risk_point} | {identification} | {verdict} | {suggestion} | {pages} | {basis} |".format(
+                "| {risk_point} | {identification} | {verdict} | {suggestion} | {location} | {source_excerpt} |".format(
                     risk_point=item.get("risk_point", ""),
                     identification=_esc(item.get("identification", "")),
                     verdict=verdict_label(item.get("verdict", "pending")),
                     suggestion=_esc(item.get("suggestion", "")),
-                    pages=item.get("pages", ""),
-                    basis=item.get("basis", ""),
+                    location=_row_location(item),
+                    source_excerpt=_row_excerpt(item),
                 )
             )
     return "\n".join(lines) + "\n"

@@ -27,13 +27,16 @@ def test_build_report_markdown_table():
             "identification": "招标90天，标书120天",
             "verdict": "fail",
             "suggestion": "请退回销售同事修改",
-            "pages": "招标p.5 / 标书p.12",
-            "basis": "法务审核规则",
+            "location": "第一部分 > 投标函",
+            "source_excerpt": "本投标文件报价的有效期限为投标截止之日起120天",
         }
     ]
     md = build_report(results, title="对照审核报告")
     assert "| 风险点 |" in md
     assert "有效期一致性" in md
+    assert "目录位置" in md
+    assert "原文描述" in md
+    assert "依据" not in md
     assert "❌" in md
 
 
@@ -46,8 +49,8 @@ def test_build_report_extended_columns():
         "responsible": "销售同事 → VP",
         "action": "退回修改或提供VP审批",
         "script": "投标有效期超过90天",
-        "pages": "标书p.12",
-        "basis": "法务审核规则",
+        "location": "投标函",
+        "source_excerpt": "投标截止之日起120天",
         "audit_mode": "对照",
     }]
     md = build_report(results, title="标书审核报告", extended=True)
@@ -55,6 +58,8 @@ def test_build_report_extended_columns():
     assert "应对措施" in md
     assert "参考话术" in md
     assert "审核模式" in md
+    assert "目录位置" in md
+    assert "原文描述" in md
     assert "销售同事 → VP" in md
 
 

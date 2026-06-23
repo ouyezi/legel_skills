@@ -25,15 +25,23 @@ disable-model-invocation: true
 
 ## 工作流
 
-### 1. 预处理
+### 1. 确认 OCR 就绪
+
+```bash
+.venv/bin/python scripts/image_ocr.py --check
+```
+
+若 `ready` 不为 `true`，先运行 `bash scripts/setup_ocr.sh`，再重试。
+
+### 2. 预处理
 
 ```bash
 .venv/bin/python scripts/docx_parser.py --input "{TENDER_DOCX}" --output /tmp/tender-parsed.json --image-dir /tmp/tender-images
-.venv/bin/python scripts/image_ocr.py --parsed /tmp/tender-parsed.json --output /tmp/tender-ocr.json
+.venv/bin/python scripts/image_ocr.py --parsed /tmp/tender-parsed.json --output /tmp/tender-ocr.json --checkpoint-dir /tmp/tender-ocr-checkpoint --workers 4
 .venv/bin/python scripts/chunk_indexer.py build --parsed /tmp/tender-ocr.json --output /tmp/tender.index.json
 ```
 
-若 OCR 不可用，继续流程并在相关项标记 `pending`。
+若 OCR 步骤失败，停止并提示用户运行 `bash scripts/setup_ocr.sh`。
 
 ### 2. 加载规则
 

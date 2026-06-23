@@ -24,11 +24,19 @@ disable-model-invocation: true
 
 ## 工作流
 
-### 1. 预处理（同 tender-doc-audit）
+### 1. 确认 OCR 就绪
+
+```bash
+.venv/bin/python scripts/image_ocr.py --check
+```
+
+若未就绪，运行 `bash scripts/setup_ocr.sh` 后重试。
+
+### 2. 预处理（同 tender-doc-audit）
 
 ```bash
 .venv/bin/python scripts/docx_parser.py --input "{TENDER_DOCX}" --output /tmp/tender-parsed.json --image-dir /tmp/tender-images
-.venv/bin/python scripts/image_ocr.py --parsed /tmp/tender-parsed.json --output /tmp/tender-ocr.json
+.venv/bin/python scripts/image_ocr.py --parsed /tmp/tender-parsed.json --output /tmp/tender-ocr.json --checkpoint-dir /tmp/tender-ocr-checkpoint --workers 4
 .venv/bin/python scripts/chunk_indexer.py build --parsed /tmp/tender-ocr.json --output /tmp/tender.index.json
 ```
 

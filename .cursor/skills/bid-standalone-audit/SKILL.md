@@ -26,11 +26,19 @@ disable-model-invocation: true
 
 ## 工作流
 
-### 1. 预处理
+### 1. 确认 OCR 就绪
+
+```bash
+.venv/bin/python scripts/image_ocr.py --check
+```
+
+若未就绪，运行 `bash scripts/setup_ocr.sh` 后重试。
+
+### 2. 预处理
 
 ```bash
 .venv/bin/python scripts/docx_parser.py --input "{BID_DOCX}" --output /tmp/bid-parsed.json --image-dir /tmp/bid-images
-.venv/bin/python scripts/image_ocr.py --parsed /tmp/bid-parsed.json --output /tmp/bid-ocr.json
+.venv/bin/python scripts/image_ocr.py --parsed /tmp/bid-parsed.json --output /tmp/bid-ocr.json --checkpoint-dir /tmp/bid-ocr-checkpoint --workers 4
 .venv/bin/python scripts/chunk_indexer.py build --parsed /tmp/bid-ocr.json --output /tmp/bid.index.json
 ```
 
@@ -57,7 +65,7 @@ disable-model-invocation: true
 | 钉盘类（营业执照、资质等） | 检测到相关问题时直接输出 `output_fail` 话术，不做外部文件比对 |
 | 格式类 | 检查空白页、目录页码、错别字等，不确定时标 `manual` |
 
-OCR 不可用且规则依赖图片内容时，标记 `pending`。
+OCR 是必需步骤；图片内容无法识别时标记 `pending` 并提示检查 OCR 配置。
 
 每类完成后写入 checkpoint。
 

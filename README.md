@@ -15,10 +15,55 @@
 
 ```bash
 python3.11 -m venv .venv
-.venv/bin/pip install -e ".[dev,ocr]"
+.venv/bin/pip install -e ".[dev]"
+bash scripts/setup_ocr.sh          # 安装 Tesseract chi_sim 语言包
+.venv/bin/python scripts/image_ocr.py --check   # 验证 OCR 就绪
 ```
 
-OCR 可选：需系统安装 [Tesseract](https://github.com/tesseract-ocr/tesseract) 及 `chi_sim` 语言包。未安装时 OCR 返回空，相关项标记为待人工复核。
+### OCR 依赖（必需）
+
+标书审核需要识别证照、合同、发票等图片中的中文文字。
+
+| 组件 | 安装方式 |
+|------|----------|
+| Tesseract | `brew install tesseract` |
+| chi_sim 语言包 | `bash scripts/setup_ocr.sh` |
+| pytesseract | 已包含在项目依赖中 |
+
+验证 OCR 是否就绪：
+
+```bash
+.venv/bin/python scripts/image_ocr.py --check
+```
+
+### OCR 性能优化
+
+标书图片多时每张 OCR 较慢，脚本支持**并行 + 断点续跑 + 分批**：
+
+```bash
+# 推荐：4 线程并行，断点续跑（中断后重跑同一命令即可继续）
+.venv/bin/python scripts/image_ocr.py \
+  --parsed /tmp/bid-parsed.json \
+  --output /tmp/bid-ocr.json \
+  --checkpoint-dir /tmp/bid-ocr-checkpoint \
+  --workers 4
+
+# 手动分批：先处理前 20 张图
+.venv/bin/python scripts/image_ocr.py \
+  --parsed /tmp/bid-parsed.json \
+  --output /tmp/bid-ocr.json \
+  --checkpoint-dir /tmp/bid-ocr-checkpoint \
+  --offset 0 --limit 20 --workers 4
+
+# 再处理下一批
+.venv/bin/python scripts/image_ocr.py \
+  --parsed /tmp/bid-parsed.json \
+  --output /tmp/bid-ocr.json \
+  --checkpoint-dir /tmp/bid-ocr-checkpoint \
+  --offset 20 --limit 20 --workers 4
+```
+
+内置优化：大图缩放到 2000px 内、转灰度、跳过小于 80×80 的装饰性小图。
 
 ## 典型审核流程
 

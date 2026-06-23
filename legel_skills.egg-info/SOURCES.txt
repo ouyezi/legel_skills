@@ -1,0 +1,8 @@
+pyproject.toml
+legel_skills.egg-info/PKG-INFO
+legel_skills.egg-info/SOURCES.txt
+legel_skills.egg-info/dependency_links.txt
+legel_skills.egg-info/requires.txt
+legel_skills.egg-info/top_level.txt
+scripts/lib/__init__.py
+scripts/lib/models.py

@@ -12,29 +12,32 @@
 
 ## 文件结构总览
 
-| 路径 | 职责 |
-|------|------|
-| `pyproject.toml` | 项目依赖与 pytest 配置 |
-| `scripts/build/extract_audit_rules.py` | 构建时：规则 docx → `config/audit_rules.yaml` |
-| `scripts/build/extract_after_sales_policy.py` | 构建时：售后 docx → `references/after-sales-policy.yaml` |
-| `scripts/docx_parser.py` | 运行时：用户 docx → 段落/表格/图片 |
-| `scripts/image_ocr.py` | 运行时：嵌入图片 OCR |
-| `scripts/chunk_indexer.py` | 运行时：构建/检索 `index.json` |
-| `scripts/report_builder.py` | 运行时：checkpoint → Markdown 报告 |
-| `scripts/lib/models.py` | 共享数据类型（Chunk, Rule, AuditResult） |
-| `config/audit_rules.yaml` | 固化审核规则（构建产物） |
-| `references/after-sales-policy.yaml` | 固化售后政策（构建产物） |
-| `.cursor/skills/tender-doc-audit/SKILL.md` | 技能 1 |
-| `.cursor/skills/tender-key-info-extract/SKILL.md` | 技能 2 |
-| `.cursor/skills/bid-standalone-audit/SKILL.md` | 技能 3 |
-| `.cursor/skills/bid-cross-audit/SKILL.md` | 技能 4 |
-| `tests/` | 单元测试与 fixtures |
+
+| 路径                                                | 职责                                                 |
+| ------------------------------------------------- | -------------------------------------------------- |
+| `pyproject.toml`                                  | 项目依赖与 pytest 配置                                    |
+| `scripts/build/extract_audit_rules.py`            | 构建时：规则 docx → `config/audit_rules.yaml`            |
+| `scripts/build/extract_after_sales_policy.py`     | 构建时：售后 docx → `references/after-sales-policy.yaml` |
+| `scripts/docx_parser.py`                          | 运行时：用户 docx → 段落/表格/图片                             |
+| `scripts/image_ocr.py`                            | 运行时：嵌入图片 OCR                                       |
+| `scripts/chunk_indexer.py`                        | 运行时：构建/检索 `index.json`                             |
+| `scripts/report_builder.py`                       | 运行时：checkpoint → Markdown 报告                       |
+| `scripts/lib/models.py`                           | 共享数据类型（Chunk, Rule, AuditResult）                   |
+| `config/audit_rules.yaml`                         | 固化审核规则（构建产物）                                       |
+| `references/after-sales-policy.yaml`              | 固化售后政策（构建产物）                                       |
+| `.cursor/skills/tender-doc-audit/SKILL.md`        | 技能 1                                               |
+| `.cursor/skills/tender-key-info-extract/SKILL.md` | 技能 2                                               |
+| `.cursor/skills/bid-standalone-audit/SKILL.md`    | 技能 3                                               |
+| `.cursor/skills/bid-cross-audit/SKILL.md`         | 技能 4                                               |
+| `tests/`                                          | 单元测试与 fixtures                                     |
+
 
 ---
 
 ### Task 1: 项目脚手架
 
 **Files:**
+
 - Create: `pyproject.toml`
 - Create: `scripts/lib/__init__.py`
 - Create: `scripts/lib/models.py`
@@ -127,12 +130,14 @@ checkpoint/
 - [ ] **Step 4: 安装依赖并验证**
 
 Run:
+
 ```bash
 cd /Users/tongqianni/xlab/legel_skills
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 .venv/bin/python -c "from scripts.lib.models import Chunk; print(Chunk('1','t',1,'paragraph'))"
 ```
+
 Expected: 打印 Chunk 对象，无 ImportError
 
 - [ ] **Step 5: Commit**
@@ -147,6 +152,7 @@ git commit -m "chore: scaffold legel-skills project with shared models"
 ### Task 2: 审核规则固化脚本
 
 **Files:**
+
 - Create: `scripts/build/extract_audit_rules.py`
 - Create: `config/audit_rules.yaml`（构建产物）
 - Test: `tests/build/test_extract_audit_rules.py`
@@ -223,9 +229,9 @@ TENDER_RULES = {
 # 其余 skill=standalone
 ```
 
-5. 从「标书识别特征」列提取 `identification.keywords`（按标点拆分关键词）
-6. 填充 `retrieval.tender_keywords` / `retrieval.bid_keywords`
-7. 内嵌阈值（卡券 36 月、有效期 90 天等）写入 `thresholds`
+1. 从「标书识别特征」列提取 `identification.keywords`（按标点拆分关键词）
+2. 填充 `retrieval.tender_keywords` / `retrieval.bid_keywords`
+3. 内嵌阈值（卡券 36 月、有效期 90 天等）写入 `thresholds`
 
 CLI 入口：
 
@@ -250,11 +256,13 @@ Expected: PASS
 - [ ] **Step 5: 生成 config/audit_rules.yaml**
 
 Run:
+
 ```bash
 .venv/bin/python scripts/build/extract_audit_rules.py \
   --input 标书审核梳理.docx \
   --output config/audit_rules.yaml
 ```
+
 Expected: `Wrote N rules to config/audit_rules.yaml`，N >= 25
 
 - [ ] **Step 6: Commit**
@@ -269,6 +277,7 @@ git commit -m "feat: extract audit rules from docx into config/audit_rules.yaml"
 ### Task 3: 售后政策固化脚本
 
 **Files:**
+
 - Create: `scripts/build/extract_after_sales_policy.py`
 - Create: `references/after-sales-policy.yaml`（构建产物）
 - Test: `tests/build/test_extract_after_sales_policy.py`
@@ -322,6 +331,7 @@ Expected: PASS
 - [ ] **Step 5: 生成 references/after-sales-policy.yaml**
 
 Run:
+
 ```bash
 .venv/bin/python scripts/build/extract_after_sales_policy.py \
   --input 东方福利网售后政策.docx \
@@ -340,6 +350,7 @@ git commit -m "feat: extract after-sales policy into references/after-sales-poli
 ### Task 4: docx 解析器
 
 **Files:**
+
 - Create: `scripts/docx_parser.py`
 - Create: `tests/fixtures/sample_tender.docx`（测试用小 docx，可用脚本生成）
 - Test: `tests/test_docx_parser.py`
@@ -408,6 +419,7 @@ def parse_docx(path: Path, image_dir: Path | None = None) -> dict:
 ```
 
 实现要点：
+
 - 遍历 `document.paragraphs`，每段生成一个 chunk，`page` 用累计字符数 / 估算每页 1800 字符（docx 无原生页码）
 - 遍历 `document.tables`，每行拼接为 chunk，`source: "table"`
 - 遍历内联图片 shape，保存到 `image_dir`，记录 `image_id`、`page`、文件路径
@@ -430,6 +442,7 @@ git commit -m "feat: add docx parser with paragraph, table, and image extraction
 ### Task 5: 图片 OCR
 
 **Files:**
+
 - Create: `scripts/image_ocr.py`
 - Test: `tests/test_image_ocr.py`
 
@@ -487,6 +500,7 @@ git commit -m "feat: add optional image OCR with graceful fallback"
 ### Task 6: 索引构建与检索
 
 **Files:**
+
 - Create: `scripts/chunk_indexer.py`
 - Test: `tests/test_chunk_indexer.py`
 
@@ -541,6 +555,7 @@ def search_for_rule(index_path: Path, rule: dict, doc_type: str = "bid") -> list
 ```
 
 CLI：
+
 ```bash
 python scripts/chunk_indexer.py build --input tender.docx --output tender.index.json
 python scripts/chunk_indexer.py search --index tender.index.json --rule validity_consistency --rules config/audit_rules.yaml
@@ -563,6 +578,7 @@ git commit -m "feat: add chunk index builder and keyword search"
 ### Task 7: 报告生成器与 checkpoint
 
 **Files:**
+
 - Create: `scripts/report_builder.py`
 - Create: `scripts/checkpoint.py`
 - Test: `tests/test_report_builder.py`
@@ -638,6 +654,7 @@ def build_report(results: list[dict], title: str) -> str:
 ```
 
 CLI：
+
 ```bash
 python scripts/report_builder.py --checkpoint-dir checkpoint/bid-cross --output bid-cross-report.md --title "招标-标书对照审核报告"
 ```
@@ -659,12 +676,14 @@ git commit -m "feat: add checkpoint persistence and markdown report builder"
 ### Task 8: 技能 1 — tender-doc-audit
 
 **Files:**
+
 - Create: `.cursor/skills/tender-doc-audit/SKILL.md`
 - Create: `.cursor/skills/tender-doc-audit/examples.md`
 
 - [ ] **Step 1: 编写 SKILL.md**
 
 Frontmatter:
+
 ```yaml
 ---
 name: tender-doc-audit
@@ -677,19 +696,19 @@ disable-model-invocation: true
 
 1. 确认用户提供的招标文件路径 `{TENDER_DOCX}`
 2. 运行预处理：
-   ```bash
+  ```bash
    .venv/bin/python scripts/docx_parser.py --input "{TENDER_DOCX}" --output /tmp/tender-parsed.json --image-dir /tmp/tender-images
    .venv/bin/python scripts/image_ocr.py --parsed /tmp/tender-parsed.json --output /tmp/tender-ocr.json
    .venv/bin/python scripts/chunk_indexer.py build --parsed /tmp/tender-ocr.json --output /tmp/tender.index.json
-   ```
+  ```
 3. 读取 `config/audit_rules.yaml`，筛选 `skill: tender` 的规则
 4. 按 `category` 分批；每批开始前检查 `checkpoint/tender-doc/{category}.json`
 5. 对每条规则：运行 `chunk_indexer search --index /tmp/tender.index.json --rule {id}`
 6. 根据检索片段判定：识别招标要求 → 写入 checkpoint 条目（`verdict`, `identification`, `pages`）
 7. 全部完成后：
-   ```bash
+  ```bash
    .venv/bin/python scripts/report_builder.py --checkpoint-dir checkpoint/tender-doc --output tender-audit-report.md --title "招标文件审核报告"
-   ```
+  ```
 8. 将报告呈现给用户
 
 **约束写入 SKILL.md：** 不得读取 `标书审核梳理.docx`；规则只读 `config/audit_rules.yaml`
@@ -708,6 +727,7 @@ git commit -m "feat: add tender-doc-audit skill"
 ### Task 9: 技能 2 — tender-key-info-extract
 
 **Files:**
+
 - Create: `.cursor/skills/tender-key-info-extract/SKILL.md`
 - Create: `.cursor/skills/tender-key-info-extract/examples.md`
 - Create: `scripts/key_info_builder.py`
@@ -742,6 +762,7 @@ def build_key_info_md(data: dict, excerpts: list[dict]) -> str:
 - [ ] **Step 3: 编写 SKILL.md**
 
 工作流：
+
 1. 预处理招标文件（同技能 1）
 2. Agent 检索并提取关键字段：`opening_date`, `bid_validity_days`, `entity_requirement`, `deposit_required`, `deposit_amount`, `after_sales_requirements`, `contract_template_present`, `tax_clauses`
 3. 每个字段附原文摘录 + 页码
@@ -762,20 +783,22 @@ git commit -m "feat: add tender-key-info-extract skill and key-info builder"
 ### Task 10: 技能 3 — bid-standalone-audit
 
 **Files:**
+
 - Create: `.cursor/skills/bid-standalone-audit/SKILL.md`
 - Create: `.cursor/skills/bid-standalone-audit/examples.md`
 
 - [ ] **Step 1: 编写 SKILL.md**
 
 工作流：
+
 1. 确认标书路径 `{BID_DOCX}`
 2. 预处理标书 → `/tmp/bid.index.json`（含 OCR）
 3. 读取 `config/audit_rules.yaml`，筛选 `skill: standalone`
 4. checkpoint 目录：`checkpoint/bid-standalone/`
 5. 逐条规则检索 + 判定：
-   - 售后相关规则：加载 `references/after-sales-policy.yaml` 对应品类比对
-   - 阈值规则：读取规则 `thresholds` 字段（90天、36月、微信/支付宝等）
-   - 钉盘类规则：直接输出 `output_fail` 话术，不做外部比对
+  - 售后相关规则：加载 `references/after-sales-policy.yaml` 对应品类比对
+  - 阈值规则：读取规则 `thresholds` 字段（90天、36月、微信/支付宝等）
+  - 钉盘类规则：直接输出 `output_fail` 话术，不做外部比对
 6. 生成 `bid-standalone-report.md`
 
 **约束：** 不得读取招标文件或 `key-info.md`
@@ -794,22 +817,24 @@ git commit -m "feat: add bid-standalone-audit skill"
 ### Task 11: 技能 4 — bid-cross-audit
 
 **Files:**
+
 - Create: `.cursor/skills/bid-cross-audit/SKILL.md`
 - Create: `.cursor/skills/bid-cross-audit/examples.md`
 
 - [ ] **Step 1: 编写 SKILL.md**
 
 工作流：
+
 1. 确认输入：`{BID_DOCX}` + `{KEY_INFO_MD}`（技能 2 产出）
 2. 预处理标书 → `/tmp/bid.index.json`
 3. 解析 `key-info.md` frontmatter 获取招标要求
 4. 读取 `config/audit_rules.yaml`，筛选 `skill: cross`
 5. checkpoint 目录：`checkpoint/bid-cross/`
 6. 逐条规则：
-   - 从 `key-info.md` 取招标侧要求
-   - 从 `bid.index.json` 检索标书侧内容
-   - 售后/保质期规则比对 `references/after-sales-policy.yaml`
-   - 有效期一致性：比较 `bid_validity_days` vs 标书填写值
+  - 从 `key-info.md` 取招标侧要求
+  - 从 `bid.index.json` 检索标书侧内容
+  - 售后/保质期规则比对 `references/after-sales-policy.yaml`
+  - 有效期一致性：比较 `bid_validity_days` vs 标书填写值
 7. 生成 `bid-cross-report.md`
 
 - [ ] **Step 2: 编写 examples.md** — 含完整三文件输入示例
@@ -826,6 +851,7 @@ git commit -m "feat: add bid-cross-audit skill"
 ### Task 12: CLI 统一入口与集成测试
 
 **Files:**
+
 - Modify: `scripts/docx_parser.py`（添加 CLI）
 - Modify: `scripts/image_ocr.py`（添加 CLI）
 - Create: `tests/integration/test_full_pipeline.py`
@@ -865,11 +891,13 @@ git commit -m "feat: add CLI entrypoints and integration tests for audit pipelin
 ### Task 13: README
 
 **Files:**
+
 - Create: `README.md`
 
 - [ ] **Step 1: 编写 README**
 
 内容包括：
+
 - 项目用途与 4 技能说明
 - 安装：`.venv/bin/pip install -e ".[dev,ocr]"`
 - 规则更新流程：修改源 docx → 重跑 build 脚本 → 提交 config/references
@@ -887,19 +915,21 @@ git commit -m "docs: add README with usage and rule update workflow"
 
 ## Spec 覆盖自检
 
-| Spec 要求 | 对应 Task |
-|-----------|-----------|
-| 4 个技能职责 | Task 8–11 |
+
+| Spec 要求          | 对应 Task                 |
+| ---------------- | ----------------------- |
+| 4 个技能职责          | Task 8–11               |
 | docx 内容固化，不运行时引用 | Task 2–3, 各 SKILL.md 约束 |
-| docx 解析 + 索引检索 | Task 4, 6 |
-| 图片 OCR | Task 5 |
-| checkpoint 断点续跑 | Task 7 |
-| Markdown 表格报告 | Task 7 |
-| key-info.md 格式 | Task 9 |
-| 售后政策比对 | Task 3, 10, 11 |
-| 公司政策阈值硬编码 | Task 2 |
-| 钉盘类仅话术 | Task 2, 10 |
-| 测试计划 | Task 2–7, 12 |
+| docx 解析 + 索引检索   | Task 4, 6               |
+| 图片 OCR           | Task 5                  |
+| checkpoint 断点续跑  | Task 7                  |
+| Markdown 表格报告    | Task 7                  |
+| key-info.md 格式   | Task 9                  |
+| 售后政策比对           | Task 3, 10, 11          |
+| 公司政策阈值硬编码        | Task 2                  |
+| 钉盘类仅话术           | Task 2, 10              |
+| 测试计划             | Task 2–7, 12            |
+
 
 ## 执行顺序依赖
 
@@ -910,3 +940,4 @@ Task 1 → Task 2 → Task 3 → Task 4 → Task 5 → Task 6 → Task 7
                                                       ↓
                                             Task 12 → Task 13
 ```
+

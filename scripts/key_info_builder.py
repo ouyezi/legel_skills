@@ -15,8 +15,9 @@ def build_key_info_md(data: dict, excerpts: list[dict]) -> str:
     for excerpt in excerpts:
         field = excerpt.get("field", "unknown")
         text = excerpt.get("text", "")
-        page = excerpt.get("page", "")
-        lines.append(f"- **{field}**（p.{page}）：{text}")
+        loc = excerpt.get("location") or excerpt.get("page", "")
+        loc_label = f"（{loc}）" if loc else ""
+        lines.append(f"- **{field}**{loc_label}：{text}")
     return "\n".join(lines) + "\n"
 
 

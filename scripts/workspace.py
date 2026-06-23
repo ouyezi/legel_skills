@@ -93,6 +93,89 @@ def attach_bid_file(ws: Path, bid_file: Path) -> None:
     _update_manifest(ws, manifest)
 
 
+def attach_project_dir(ws: Path, project_dir: Path) -> None:
+    manifest = _load_manifest(ws)
+    manifest["project_dir"] = str(project_dir.resolve())
+    _update_manifest(ws, manifest)
+
+
+def discover_project_docs(project_dir: Path) -> dict[str, Path | None]:
+    """Discover tender and bid docx files in a project folder by filename heuristics."""
+    project_dir = project_dir.resolve()
+    if not project_dir.is_dir():
+        raise FileNotFoundError(f"项目目录不存在: {project_dir}")
+
+    candidates: list[Path] = []
+    for pattern in ("*.docx", "*.doc"):
+        candidates.extend(project_dir.glob(pattern))
+
+    if not candidates:
+        raise ValueError(f"目录中未找到招标文件或标书 docx: {project_dir}")
+
+    tender: Path | None = None
+    bid: Path | None = None
+    for path in sorted(candidates, key=lambda p: p.name):
+        name = path.name
+        if "招标" in name and tender is None:
+            tender = path
+        elif any(token in name for token in ("标书", "投标", "投标文件")) and bid is None:
+            bid = path
+
+    if tender is None or bid is None:
+        remaining = [p for p in candidates if p != tender and p != bid]
+        if tender is None and remaining:
+            for p in remaining:
+                if "招标" in p.name:
+                    tender = p
+                    break
+        if bid is None and remaining:
+            for p in remaining:
+                if p != tender and any(t in p.name for t in ("标书", "投标", "投标")):
+                    bid = p
+                    break
+
+    # Fallback: two docx files — shorter name often tender, longer often bid
+    unresolved = [p for p in candidates if p not in {tender, bid}]
+    if len(candidates) == 2:
+        a, b = sorted(candidates, key=lambda p: len(p.name))
+        tender = tender or a
+        bid = bid or b
+    elif tender is None and len(unresolved) == 1:
+        tender = unresolved[0]
+    elif bid is None and len(unresolved) == 1 and unresolved[0] != tender:
+        bid = unresolved[0]
+
+    return {"project_dir": project_dir, "tender_file": tender, "bid_file": bid}
+
+
+def init_workspace_from_folder(
+    repo_root: Path,
+    project_dir: Path,
+    date_str: str | None = None,
+) -> tuple[Path, dict[str, Path | None]]:
+    docs = discover_project_docs(project_dir)
+    tender = docs.get("tender_file")
+    bid = docs.get("bid_file")
+    if tender is None and bid is None:
+        raise ValueError(f"目录中未找到招标文件或标书 docx: {project_dir}")
+
+    existing = find_workspace(repo_root, tender_file=tender, bid_file=bid)
+    if existing:
+        ws = existing
+        if tender and not _load_manifest(ws).get("tender_file"):
+            manifest = _load_manifest(ws)
+            manifest["tender_file"] = str(tender.resolve())
+            manifest["tender_file_hash"] = file_hash8(tender.name)
+            _update_manifest(ws, manifest)
+        if bid:
+            attach_bid_file(ws, bid)
+    else:
+        ws = init_workspace(repo_root, tender_file=tender, bid_file=bid, date_str=date_str)
+
+    attach_project_dir(ws, project_dir)
+    return ws, docs
+
+
 def find_workspace(
     repo_root: Path,
     tender_file: Path | None = None,
@@ -162,6 +245,14 @@ def main() -> None:
     p_resolve = sub.add_parser("resolve")
     p_resolve.add_argument("--workspace", required=True)
 
+    p_discover = sub.add_parser("discover")
+    p_discover.add_argument("--project-dir", required=True)
+
+    p_init_folder = sub.add_parser("init-from-folder")
+    p_init_folder.add_argument("--repo-root", default=".")
+    p_init_folder.add_argument("--project-dir", required=True)
+    p_init_folder.add_argument("--date", help="YYYYMMDD override for tests")
+
     args = parser.parse_args()
     repo = Path(args.repo_root).resolve()
 
@@ -181,6 +272,32 @@ def main() -> None:
     elif args.command == "resolve":
         paths = resolve_paths(Path(args.workspace).resolve())
         print(json.dumps({k: str(v) for k, v in paths.items()}, ensure_ascii=False, indent=2))
+    elif args.command == "discover":
+        docs = discover_project_docs(Path(args.project_dir).resolve())
+        print(
+            json.dumps(
+                {k: str(v) if v else None for k, v in docs.items()},
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
+    elif args.command == "init-from-folder":
+        ws, docs = init_workspace_from_folder(
+            Path(args.repo_root).resolve(),
+            Path(args.project_dir).resolve(),
+            date_str=args.date,
+        )
+        print(
+            json.dumps(
+                {
+                    "workspace": str(ws),
+                    "tender_file": str(docs["tender_file"]) if docs.get("tender_file") else None,
+                    "bid_file": str(docs["bid_file"]) if docs.get("bid_file") else None,
+                },
+                ensure_ascii=False,
+                indent=2,
+            )
+        )
 
 
 if __name__ == "__main__":

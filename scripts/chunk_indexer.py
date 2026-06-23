@@ -4,14 +4,27 @@ from __future__ import annotations
 
 import argparse
 import json
+from functools import lru_cache
 from pathlib import Path
 
 import yaml
+
+RULE_SEARCH_KEYWORDS_PATH = Path("config/rule_search_keywords.yaml")
+
+
+@lru_cache(maxsize=1)
+def _load_rule_search_keywords(path: str = str(RULE_SEARCH_KEYWORDS_PATH)) -> dict[str, list[str]]:
+    p = Path(path)
+    if not p.exists():
+        return {}
+    data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
+    return {str(k): list(v) for k, v in data.items()}
 
 
 def build_index(parsed: dict, output: Path) -> None:
     index = {
         "source_file": parsed.get("source_file", ""),
+        "toc": parsed.get("toc", []),
         "chunks": parsed.get("chunks", []),
     }
     output.parent.mkdir(parents=True, exist_ok=True)
@@ -41,12 +54,43 @@ def search_index(index_path: Path, keywords: list[str], max_results: int = 5) ->
     return [chunk for _, chunk in scored[:max_results]]
 
 
-def search_for_rule(index_path: Path, rule: dict, doc_type: str = "bid") -> list[dict]:
-    key = "tender_keywords" if doc_type == "tender" else "bid_keywords"
-    keywords = rule.get("retrieval", {}).get(
-        key, rule.get("identification", {}).get("keywords", [])
-    )
-    return search_index(index_path, keywords)
+def effective_rule_keywords(rule: dict, doc_type: str = "bid") -> list[str]:
+    retrieval = rule.get("retrieval") or {}
+    search_key = f"{doc_type}_search_keywords"
+    if retrieval.get("search_keywords"):
+        return list(retrieval["search_keywords"])
+    if retrieval.get(search_key):
+        return list(retrieval[search_key])
+
+    rule_id = rule.get("id", "")
+    overrides = _load_rule_search_keywords()
+    if rule_id in overrides:
+        return overrides[rule_id]
+
+    legacy_key = "tender_keywords" if doc_type == "tender" else "bid_keywords"
+    legacy = retrieval.get(legacy_key) or rule.get("identification", {}).get("keywords", [])
+    risk = rule.get("risk_point", "")
+    if risk and len(risk) <= 20:
+        return [risk] + [k for k in legacy if len(k) <= 30][:3]
+    return legacy
+
+
+def search_for_rule(
+    index_path: Path,
+    rule: dict,
+    doc_type: str = "bid",
+    *,
+    max_results: int = 5,
+) -> list[dict]:
+    keywords = effective_rule_keywords(rule, doc_type=doc_type)
+    hits = search_index(index_path, keywords, max_results=max_results)
+    if hits:
+        return hits
+    # Last resort: risk_point only
+    risk = (rule.get("risk_point") or "").strip()
+    if risk:
+        return search_index(index_path, [risk], max_results=max_results)
+    return []
 
 
 def _load_rule(rules_path: Path, rule_id: str) -> dict:
@@ -92,7 +136,7 @@ def main() -> None:
     index_path = Path(args.index)
     if args.rule:
         rule = _load_rule(Path(args.rules), args.rule)
-        hits = search_for_rule(index_path, rule, doc_type=args.doc_type)
+        hits = search_for_rule(index_path, rule, doc_type=args.doc_type, max_results=args.max_results)
     else:
         hits = search_index(index_path, args.keywords or [], max_results=args.max_results)
     print(json.dumps(hits, ensure_ascii=False, indent=2))

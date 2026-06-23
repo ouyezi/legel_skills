@@ -59,6 +59,23 @@ def test_prepare_image_skips_tiny_images(tmp_path):
     assert prepare_image_for_ocr(tiny) is None
 
 
+def test_ocr_skips_unsupported_svg(tmp_path):
+    svg = tmp_path / "icon.svg"
+    svg.write_text("<svg></svg>", encoding="utf-8")
+    from scripts.image_ocr import _ocr_worker
+
+    result = _ocr_worker(
+        {
+            "image_id": "img-svg",
+            "index": 1,
+            "path": str(svg),
+            "page": 1,
+        }
+    )
+    assert result["skipped"] is True
+    assert result["text"] == ""
+
+
 def test_ocr_checkpoint_resume(tmp_path):
     img = tmp_path / "chinese.png"
     image = Image.new("RGB", (600, 120), "white")

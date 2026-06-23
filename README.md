@@ -6,9 +6,20 @@
 
 | 技能 | 用途 | 输入 | 输出（工作区内） |
 |------|------|------|------------------|
-| `tender-doc-audit` | 审核招标文件，识别需关注的审核要点 | 招标文件 `.docx` | `outputs/tender-audit-report.md` |
-| `tender-key-info-extract` | 提取招标关键信息 | 招标文件 `.docx` | `outputs/key-info.md` |
-| `bid-audit` | 标书审核（独立 + 自动对照） | 标书 `.docx`；可选 `key-info.md` | `outputs/bid-audit-report.md` |
+| `tender-review` | **推荐入口**：目录一键准备 + 串联三技能 | 项目目录（含招标/标书 docx） | 全部 outputs |
+| `tender-doc-audit` | 审核招标文件，识别需关注的审核要点 | 招标文件 `.docx` 或项目目录 | `outputs/tender-audit-report.md` |
+| `tender-key-info-extract` | 提取招标关键信息 | 招标文件 `.docx` 或项目目录 | `outputs/key-info.md` |
+| `bid-audit` | 标书审核（独立 + 自动对照） | 标书 `.docx` 或项目目录 | `outputs/bid-audit-report.md` |
+
+## 项目目录一键准备（推荐）
+
+招标与标书放在同一文件夹（文件名含「招标」「标书/投标」即可）：
+
+```bash
+.venv/bin/python scripts/project_pipeline.py prepare --project-dir wuxi
+```
+
+自动完成：文档发现 → 工作区创建/复用 → 解析 → OCR → 索引。
 
 ## 共享工作区
 
@@ -82,10 +93,13 @@ WS=workspaces/tender-review/xxxxxxxx-20260623
 ## 典型审核流程
 
 ```
-1. tender-doc-audit        → outputs/tender-audit-report.md
-2. tender-key-info-extract → outputs/key-info.md
-3. bid-audit               → outputs/bid-audit-report.md
+0. project_pipeline prepare  → 工作区 + 索引（推荐）
+1. tender-doc-audit          → outputs/tender-audit-report.md
+2. tender-key-info-extract   → outputs/key-info.md
+3. bid-audit                 → outputs/bid-audit-report.md
 ```
+
+报告表格列：`目录位置`、`原文描述`（20–40 字摘录）；不再输出 `依据` 列。
 
 `bid-audit` 自动行为：
 - 始终执行独立审核（standalone 规则）

@@ -20,7 +20,8 @@ disable-model-invocation: true
 ## 输入
 
 - `{BID_DOCX}`：标书路径
-- `{WORKSPACE_DIR}`：可选；未指定则按标书文件名查找已有工作区
+- `{PROJECT_DIR}`：可选；与招标同目录时优先
+- `{WORKSPACE_DIR}`：可选；未指定则按标书文件名或项目目录查找已有工作区
 - `{KEY_INFO_MD}`：可选，默认 `{WORKSPACE}/outputs/key-info.md`
 
 ## 输出
@@ -33,6 +34,10 @@ disable-model-invocation: true
 
 ### 0. 定位或创建工作区
 
+**优先** `project_pipeline prepare --project-dir "{PROJECT_DIR}"`（与 tender-doc-audit 共用同一 `workspace`）。
+
+否则：
+
 ```bash
 WS=$(.venv/bin/python scripts/workspace.py find --bid "{BID_DOCX}")
 if [ -z "$WS" ]; then
@@ -40,6 +45,8 @@ if [ -z "$WS" ]; then
 fi
 PATHS=$(.venv/bin/python scripts/workspace.py resolve --workspace "$WS")
 ```
+
+若 prepare 已完成且 `bid/index.json` 存在，**跳过第 2 步预处理**。
 
 记录路径变量（从 `resolve` JSON 读取）：
 - `bid_parsed`、`bid_ocr`、`bid_index`
@@ -80,9 +87,11 @@ PATHS=$(.venv/bin/python scripts/workspace.py resolve --workspace "$WS")
 ```
 
 判定后写入 checkpoint，每条结果包含：
-- `verdict`、`suggestion`、`pages`、`basis`
+- `verdict`、`suggestion`、`location`、`source_excerpt`
 - `responsible`、`action`、`script`（从规则 `remediation` 解析；`script_ref` 查 `config/standard-scripts.yaml`）
 - `audit_mode`: `独立`
+
+勿写 `pages`、`basis`。`location` 取 chunk 的 `location`；`source_excerpt` 为原文 20–40 字。
 
 ### 4. Phase 2 — 对照审核（条件执行）
 

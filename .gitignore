@@ -5,3 +5,4 @@ __pycache__/
 checkpoint/
 *.index.json
 /tmp/
+*.egg-info/

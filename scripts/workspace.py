@@ -109,6 +109,15 @@ def discover_project_docs(project_dir: Path) -> dict[str, Path | None]:
     for pattern in ("*.docx", "*.doc"):
         candidates.extend(project_dir.glob(pattern))
 
+    # Prefer .docx when both .doc and .docx exist for the same basename
+    by_stem: dict[str, Path] = {}
+    for path in candidates:
+        stem = path.stem
+        existing = by_stem.get(stem)
+        if existing is None or path.suffix.lower() == ".docx":
+            by_stem[stem] = path
+    candidates = list(by_stem.values())
+
     if not candidates:
         raise ValueError(f"目录中未找到招标文件或标书 docx: {project_dir}")
 
@@ -219,6 +228,7 @@ def resolve_paths(ws: Path) -> dict[str, Path]:
         "output_tender_report": ws / "outputs" / "tender-audit-report.md",
         "output_key_info": ws / "outputs" / "key-info.md",
         "output_bid_report": ws / "outputs" / "bid-audit-report.md",
+        "output_review_summary": ws / "outputs" / "review-summary.md",
         "checkpoint_tender_doc": ws / "checkpoint" / "tender-doc",
         "checkpoint_key_info": ws / "checkpoint" / "key-info",
         "checkpoint_bid_standalone": ws / "checkpoint" / "bid-standalone",
@@ -254,14 +264,15 @@ def main() -> None:
     p_init_folder.add_argument("--date", help="YYYYMMDD override for tests")
 
     args = parser.parse_args()
-    repo = Path(args.repo_root).resolve()
 
     if args.command == "init":
+        repo = Path(args.repo_root).resolve()
         tender = Path(args.tender).resolve() if args.tender else None
         bid = Path(args.bid).resolve() if args.bid else None
         ws = init_workspace(repo, tender_file=tender, bid_file=bid, date_str=args.date)
         print(ws)
     elif args.command == "find":
+        repo = Path(args.repo_root).resolve()
         ws = find_workspace(
             repo,
             tender_file=Path(args.tender).resolve() if args.tender else None,

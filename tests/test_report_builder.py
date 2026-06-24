@@ -1,7 +1,12 @@
 from pathlib import Path
 
 from scripts.checkpoint import is_category_done, load_checkpoint, save_checkpoint
-from scripts.report_builder import build_report, load_checkpoints_from_dirs, verdict_label
+from scripts.report_builder import (
+    build_bid_report,
+    build_report,
+    load_checkpoints_from_dirs,
+    verdict_label,
+)
 
 
 def test_checkpoint_roundtrip(tmp_path):
@@ -12,6 +17,16 @@ def test_checkpoint_roundtrip(tmp_path):
     assert loaded[0]["rule_id"] == "format_check"
     assert is_category_done(cp_dir, "文件格式风险")
     assert not is_category_done(cp_dir, "程序与时效类风险")
+
+
+def test_checkpoint_load_legacy_filename(tmp_path):
+    cp_dir = tmp_path / "checkpoint" / "tender-doc"
+    cp_dir.mkdir(parents=True)
+    legacy = cp_dir / "一、程序与时效类风险.json"
+    legacy.write_text('[{"rule_id": "validity_consistency", "verdict": "pass"}]', encoding="utf-8")
+    loaded = load_checkpoint(cp_dir, "一、程序与时效类风险")
+    assert loaded[0]["rule_id"] == "validity_consistency"
+    assert is_category_done(cp_dir, "一、程序与时效类风险")
 
 
 def test_verdict_label():
@@ -57,10 +72,48 @@ def test_build_report_extended_columns():
     assert "责任方" in md
     assert "应对措施" in md
     assert "参考话术" in md
-    assert "审核模式" in md
+    assert "审核模式" not in md
     assert "目录位置" in md
     assert "原文描述" in md
     assert "销售同事 → VP" in md
+
+
+def test_build_bid_report_sectioned():
+    standalone = [{
+        "risk_point": "格式检查",
+        "identification": "无空白页",
+        "verdict": "pass",
+        "suggestion": "通过",
+        "responsible": "—",
+        "action": "—",
+        "script": "—",
+        "location": "标书p.2",
+        "source_excerpt": "格式正确",
+    }]
+    cross = [{
+        "risk_point": "有效期一致性",
+        "identification": "一致",
+        "verdict": "pass",
+        "suggestion": "通过",
+        "responsible": "—",
+        "action": "—",
+        "script": "—",
+        "location": "投标函",
+        "source_excerpt": "投标截止之日起90天",
+    }]
+    md = build_bid_report(standalone, cross, title="标书审核报告")
+    assert "## 一、独立审核" in md
+    assert "## 二、对照审核" in md
+    assert "审核模式" not in md
+    assert "格式检查" in md
+    assert "有效期一致性" in md
+
+
+def test_build_bid_report_cross_skipped():
+    md = build_bid_report([], [], cross_skipped_reason="未执行对照审核：缺少 key-info.md")
+    assert "## 二、对照审核" in md
+    assert "未执行对照审核" in md
+    assert "审核模式" not in md
 
 
 def test_load_checkpoints_from_dirs(tmp_path):

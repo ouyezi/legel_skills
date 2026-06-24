@@ -9,12 +9,12 @@ from pathlib import Path
 
 import yaml
 
-RULE_SEARCH_KEYWORDS_PATH = Path("config/rule_search_keywords.yaml")
+from scripts.bundle_paths import audit_rules_path, rule_search_keywords_path
 
 
 @lru_cache(maxsize=1)
-def _load_rule_search_keywords(path: str = str(RULE_SEARCH_KEYWORDS_PATH)) -> dict[str, list[str]]:
-    p = Path(path)
+def _load_rule_search_keywords(path: str | None = None) -> dict[str, list[str]]:
+    p = Path(path) if path else rule_search_keywords_path()
     if not p.exists():
         return {}
     data = yaml.safe_load(p.read_text(encoding="utf-8")) or {}
@@ -114,7 +114,7 @@ def main() -> None:
     search_parser.add_argument("--index", required=True)
     search_parser.add_argument("--keywords", nargs="*")
     search_parser.add_argument("--rule")
-    search_parser.add_argument("--rules", default="config/audit_rules.yaml")
+    search_parser.add_argument("--rules", default=str(audit_rules_path()))
     search_parser.add_argument("--doc-type", default="bid", choices=["bid", "tender"])
     search_parser.add_argument("--max-results", type=int, default=5)
 

@@ -1,4 +1,4 @@
-"""Extract after-sales policy from docx into references/after-sales-policy.yaml."""
+"""Extract after-sales policy from docx into skills references after-sales-policy.yaml."""
 
 from __future__ import annotations
 
@@ -108,9 +108,11 @@ def extract_after_sales_policy(docx_path: Path) -> dict:
 
 
 def main() -> None:
+    from scripts.bundle_paths import after_sales_policy_path
+
     parser = argparse.ArgumentParser(description="Extract after-sales policy from docx")
     parser.add_argument("--input", default="东方福利网售后政策.docx")
-    parser.add_argument("--output", default="references/after-sales-policy.yaml")
+    parser.add_argument("--output", default=str(after_sales_policy_path()))
     args = parser.parse_args()
 
     data = extract_after_sales_policy(Path(args.input))

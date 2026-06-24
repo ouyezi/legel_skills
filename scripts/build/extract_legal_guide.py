@@ -269,11 +269,18 @@ def merge_remediation_into_rules(rules_path: Path, scripts: dict[str, dict]) -> 
 
 
 def main() -> None:
+    from scripts.bundle_paths import (
+        after_sales_policy_path,
+        audit_rules_path,
+        escalation_contacts_path,
+        standard_scripts_path,
+    )
+
     parser = argparse.ArgumentParser()
     parser.add_argument("--input", default="【标书、销售相关】法务审核指南.docx")
-    parser.add_argument("--contacts-out", default="config/escalation-contacts.yaml")
-    parser.add_argument("--scripts-out", default="config/standard-scripts.yaml")
-    parser.add_argument("--rules", default="config/audit_rules.yaml")
+    parser.add_argument("--contacts-out", default=str(escalation_contacts_path()))
+    parser.add_argument("--scripts-out", default=str(standard_scripts_path()))
+    parser.add_argument("--rules", default=str(audit_rules_path()))
     args = parser.parse_args()
 
     src = Path(args.input)

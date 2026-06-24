@@ -1,7 +1,7 @@
 # 标书招标审核技能优化设计
 
 **日期**: 2026-06-23  
-**状态**: 待实现  
+**状态**: 已实现  
 **范围**: 报告格式、规则引用模块、CLI 封装、法务综述、技能文档强化  
 **前置文档**: [2026-06-23-bid-audit-merge-workspace-design.md](./2026-06-23-bid-audit-merge-workspace-design.md)
 
@@ -192,15 +192,14 @@ Agent 唯一允许的脚本入口（`prepare` 等底层能力均通过此 CLI �
 ### 5.4 生成流程（`tender-review` 最后一步）
 
 1. 三份子技能完成且 checkpoint 就绪
-2. `audit_cli.py build-summary --workspace "$WS"` → 写入 §1–§3、§7 及 §4–§5 结构化清单
-3. Agent 按 SKILL 要求补充 §4–§6 解读段落后保存
-4. `record_skill_run(ws, 'tender-review-summary')` 或纳入 `tender-review` 技能记录
+2. `audit_cli.py build-summary --workspace "$WS"` → 写入完整 `review-summary.md`
+3. `record_skill_run(ws, 'tender-review')` 纳入入口技能记录
 
 ### 5.5 新模块 `scripts/summary_builder.py`
 
 - 输入：`workspace` 路径
 - 读取：`checkpoint/tender-doc/`、`bid-standalone/`、`bid-cross/`、`outputs/key-info.md`、`manifest.json`
-- 输出：`outputs/review-summary.md`（含待 Agent 填写的 `<!-- INTERPRET: ... -->` 占位或明确「待补充」小节标题）
+- 输出：`outputs/review-summary.md`（结构化明细 + 对照要点，无占位行）
 
 ---
 
@@ -221,10 +220,9 @@ Agent 唯一允许的脚本入口（`prepare` 等底层能力均通过此 CLI �
 | `README.md` | 更新输出列表与维护说明 |
 | examples.md（各技能） | 同步示例报告格式 |
 
-### 6.1 废弃/降级
+### 6.1 废弃
 
-- `scripts/run_wuxi_audit.py`：标为开发参考，不作为技能工作流；技能不得调用
-- Agent 不得依赖 README 中的底层 `scripts/*.py` 直接调用（用户/维护者仍可手动使用）
+- 不得将项目专用一次性脚本放入 `scripts/` 或写入技能工作流；审核仅通过 `audit_cli.py` 通用命令完成
 
 ---
 

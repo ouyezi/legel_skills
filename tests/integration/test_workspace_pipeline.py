@@ -1,5 +1,5 @@
 from scripts.checkpoint import save_checkpoint
-from scripts.report_builder import build_report, load_checkpoints_from_dirs
+from scripts.report_builder import build_bid_report, load_all_checkpoints
 from scripts.workspace import init_workspace, resolve_paths
 
 
@@ -18,9 +18,8 @@ def test_bid_audit_report_merge(tmp_path):
         "responsible": "—",
         "action": "—",
         "script": "—",
-        "pages": "p.2",
-        "basis": "法务审核规则",
-        "audit_mode": "独立",
+        "location": "标书p.2",
+        "source_excerpt": "格式正确",
     }])
     save_checkpoint(paths["checkpoint_bid_cross"], "一、程序与时效类风险", [{
         "rule_id": "validity_consistency",
@@ -31,17 +30,15 @@ def test_bid_audit_report_merge(tmp_path):
         "responsible": "—",
         "action": "—",
         "script": "—",
-        "pages": "p.5",
-        "basis": "法务审核规则",
-        "audit_mode": "对照",
+        "location": "投标函",
+        "source_excerpt": "投标截止之日起90天",
     }])
 
-    rows = load_checkpoints_from_dirs([
-        paths["checkpoint_bid_standalone"],
-        paths["checkpoint_bid_cross"],
-    ])
-    md = build_report(rows, title="标书审核报告", extended=True)
-    assert "独立" in md
-    assert "对照" in md
+    standalone = load_all_checkpoints(paths["checkpoint_bid_standalone"])
+    cross = load_all_checkpoints(paths["checkpoint_bid_cross"])
+    md = build_bid_report(standalone, cross, title="标书审核报告")
+    assert "## 一、独立审核" in md
+    assert "## 二、对照审核" in md
+    assert "审核模式" not in md
     paths["output_bid_report"].write_text(md, encoding="utf-8")
     assert paths["output_bid_report"].exists()

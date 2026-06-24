@@ -1,99 +1,50 @@
 ---
 name: tender-key-info-extract
-description: 从招标文件提取结构化关键信息，生成供标书对照审核使用的 key-info.md。用户提供招标文件 docx 时使用。
+description: 从招标文件提取结构化关键信息，生成 key-info.md 供标书对照审核使用。
 disable-model-invocation: true
 ---
 
 # 招标关键信息提取
 
-从招标文件提取结构化关键信息，输出 `key-info.md`（YAML frontmatter + Markdown 摘要），供 `bid-audit` Phase 2 对照审核使用。
+## 任务
 
-## 约束
+从招标文件提取结构化关键信息，产出 `key-info.md`。**业务提取，不是写代码。**
 
-- **不得**读取 `标书审核梳理.docx`
-- 每次只检索与目标字段相关的片段
-- 复用工作区 `tender/index.json`（若 `tender-doc-audit` 已预处理则跳过 OCR）
-- 中间文件写入工作区，**禁止**使用 `/tmp/`
+## 严禁
 
-## 输入
+禁止编写/修改脚本或测试；禁止读 `scripts/` 源码；禁止手动编辑 `outputs/` 或 `tender/key-info-*.json`。
 
-- `{TENDER_DOCX}`：招标文件路径
-- `{PROJECT_DIR}`：可选；与标书同目录时优先
-- `{WORKSPACE_DIR}`：可选；未指定则按招标文件名或项目目录查找已有工作区
-- `{WORKSPACE}/outputs/tender-audit-report.md`（可选，用于补充遗漏项）
-
-## 输出
-
-- `{WORKSPACE}/outputs/key-info.md`
-
-## 工作流
-
-### 0. 定位工作区
-
-与 `tender-doc-audit` 相同：优先 `project_pipeline prepare --project-dir`，否则 `find` / `init`。
+## 执行
 
 ```bash
-PATHS=$(.venv/bin/python scripts/workspace.py resolve --workspace "$WS")
+CLI() { .venv/bin/python scripts/audit_cli.py "$@"; }
+WS=$(CLI prepare --project-dir "{PROJECT_DIR}" --print-field workspace)
 ```
 
-若 `tender/index.json` **已存在**（prepare 已完成），跳过预处理。
+检索招标索引（`search --doc tender`），提取字段写入工作区：
 
-```bash
-.venv/bin/python scripts/image_ocr.py --check
-```
+- `tender/key-info-data.json` — 结构化字段
+- `tender/key-info-excerpts.json` — 原文摘录（用 `location`，勿用页码）
 
-若未就绪，运行 `bash scripts/setup_ocr.sh` 后重试。
-
-### 2. 预处理（可跳过）
-
-若 `tender/index.json` **已存在**，跳过本步，直接进入字段提取。
-
-否则：
-
-```bash
-.venv/bin/python scripts/docx_parser.py --input "{TENDER_DOCX}" --output "$TENDER_PARSED" --image-dir "$TENDER_IMAGES"
-.venv/bin/python scripts/image_ocr.py --parsed "$TENDER_PARSED" --output "$TENDER_OCR" --checkpoint-dir "$TENDER_OCR_CP" --workers 4
-.venv/bin/python scripts/chunk_indexer.py build --parsed "$TENDER_OCR" --output "$TENDER_INDEX"
-```
-
-### 3. 提取字段
+### 必填字段（`key-info-data.json`）
 
 | 字段 | 说明 |
 |------|------|
-| `opening_date` | 开标日期 |
-| `bid_validity_days` | 投标有效期（天数） |
-| `entity_requirement` | 主体资格要求 |
-| `deposit_required` | 是否要求投标保证金 |
-| `deposit_amount` | 保证金金额 |
-| `after_sales_requirements` | 售后要求摘要 |
-| `contract_template_present` | 是否含合同模板 |
-| `tax_clauses` | 税务/开票条款（列表） |
+| `project_name` | 项目名称 |
+| `project_number` | 采购编号 |
+| `opening_date` | 开标时间 |
+| `bid_validity` | 投标有效期 |
+| `bid_deposit` | 投标保证金要求 |
+| `after_sales` | 售后服务要求 |
+| `tax_clause` | 税务/发票条款 |
+| `contract_template` | 是否有合同模板 |
+
+可选：`budget`、`purchaser`、`agency_fee`、`shelf_life` 等。
 
 ```bash
-.venv/bin/python scripts/chunk_indexer.py search --index "$TENDER_INDEX" --keywords 开标 投标有效期 保证金 售后 合同模板 税率 开票
+CLI check-key-info --workspace "$WS" --strict   # 必须通过
+CLI build-key-info --workspace "$WS"
+CLI record-run --workspace "$WS" --skill tender-key-info-extract
 ```
 
-摘录写入 `tender/key-info-excerpts.json` 时使用 `location`（目录位置），勿用 `page`。
-
-### 4. 构建 key-info.md
-
-临时 JSON 写入工作区 `tender/` 目录：
-
-```bash
-.venv/bin/python scripts/key_info_builder.py \
-  --data "$WS/tender/key-info-data.json" \
-  --excerpts "$WS/tender/key-info-excerpts.json" \
-  --output "$OUTPUT_KEY_INFO"
-```
-
-### 5. 可选校验
-
-若存在 `outputs/tender-audit-report.md`，对照检查遗漏项并补充到 `key-info.md`。
-
-### 6. 记录技能执行并呈现结果
-
-```bash
-.venv/bin/python -c "from pathlib import Path; from scripts.workspace import record_skill_run; record_skill_run(Path('$WS'), 'tender-key-info-extract')"
-```
-
-将 `key-info.md` 展示给用户。
+对照 `tender-audit-report.md` 补遗漏。呈现 `outputs/key-info.md`。

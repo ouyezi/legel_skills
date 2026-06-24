@@ -1,4 +1,4 @@
-"""Extract audit rules from 标书审核梳理.docx into config/audit_rules.yaml."""
+"""Extract audit rules from 标书审核梳理.docx into skills references config."""
 
 from __future__ import annotations
 
@@ -202,13 +202,15 @@ def extract_audit_rules(docx_path: Path) -> list[dict]:
 
 
 def main() -> None:
+    from scripts.bundle_paths import audit_rules_path
+
     parser = argparse.ArgumentParser(description="Extract audit rules from docx")
     parser.add_argument("--input", default="标书审核梳理.docx")
-    parser.add_argument("--output", default="config/audit_rules.yaml")
+    parser.add_argument("--output", default=None)
     args = parser.parse_args()
 
     rules = extract_audit_rules(Path(args.input))
-    output_path = Path(args.output)
+    output_path = Path(args.output) if args.output else audit_rules_path()
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(
         yaml.dump(rules, allow_unicode=True, sort_keys=False),

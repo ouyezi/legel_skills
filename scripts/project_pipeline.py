@@ -9,6 +9,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+from scripts.doc_input import DocConversionError
+from scripts.doc_input import ensure_docx
+from scripts.image_ocr import ocr_available, ocr_status
 from scripts.workspace import init_workspace_from_folder, record_skill_run, resolve_paths
 
 
@@ -38,13 +41,14 @@ def preprocess_doc(
     workers: int,
     skip_ocr: bool,
 ) -> None:
+    parse_input = ensure_docx(docx, parsed.parent)
     if _needs_preprocess(parsed, docx):
         _run(
             [
                 sys.executable,
                 "scripts/docx_parser.py",
                 "--input",
-                str(docx),
+                str(parse_input),
                 "--output",
                 str(parsed),
                 "--image-dir",
@@ -109,39 +113,58 @@ def prepare_project(
     require_ocr: bool = True,
 ) -> dict:
     if require_ocr and not skip_ocr:
-        _run([sys.executable, "scripts/image_ocr.py", "--check"], cwd=repo_root)
+        if not ocr_available():
+            raise SystemExit(
+                json.dumps(
+                    {
+                        "error": "OCR not ready. Run: bash scripts/setup_ocr.sh",
+                        "code": "ocr_not_ready",
+                        "ocr": ocr_status(),
+                    },
+                    ensure_ascii=False,
+                )
+            )
 
-    ws, docs = init_workspace_from_folder(repo_root, project_dir, date_str=date_str)
+    try:
+        ws, docs = init_workspace_from_folder(repo_root, project_dir, date_str=date_str)
+    except (ValueError, FileNotFoundError) as exc:
+        raise SystemExit(json.dumps({"error": str(exc), "code": "workspace_init_failed"}, ensure_ascii=False)) from exc
+
     paths = resolve_paths(ws)
 
     tender = docs.get("tender_file")
     bid = docs.get("bid_file")
 
-    if tender:
-        preprocess_doc(
-            repo_root,
-            docx=tender,
-            parsed=paths["tender_parsed"],
-            ocr=paths["tender_ocr"],
-            index=paths["tender_index"],
-            images=paths["tender_images"],
-            ocr_checkpoint=paths["tender_ocr_checkpoint"],
-            workers=workers,
-            skip_ocr=skip_ocr,
-        )
+    try:
+        if tender:
+            preprocess_doc(
+                repo_root,
+                docx=tender,
+                parsed=paths["tender_parsed"],
+                ocr=paths["tender_ocr"],
+                index=paths["tender_index"],
+                images=paths["tender_images"],
+                ocr_checkpoint=paths["tender_ocr_checkpoint"],
+                workers=workers,
+                skip_ocr=skip_ocr,
+            )
 
-    if bid:
-        preprocess_doc(
-            repo_root,
-            docx=bid,
-            parsed=paths["bid_parsed"],
-            ocr=paths["bid_ocr"],
-            index=paths["bid_index"],
-            images=paths["bid_images"],
-            ocr_checkpoint=paths["bid_ocr_checkpoint"],
-            workers=workers,
-            skip_ocr=skip_ocr,
-        )
+        if bid:
+            preprocess_doc(
+                repo_root,
+                docx=bid,
+                parsed=paths["bid_parsed"],
+                ocr=paths["bid_ocr"],
+                index=paths["bid_index"],
+                images=paths["bid_images"],
+                ocr_checkpoint=paths["bid_ocr_checkpoint"],
+                workers=workers,
+                skip_ocr=skip_ocr,
+            )
+    except DocConversionError as exc:
+        raise SystemExit(
+            json.dumps({"error": str(exc), "code": "doc_conversion_failed"}, ensure_ascii=False)
+        ) from exc
 
     record_skill_run(ws, "project-pipeline-prepare")
     return {
